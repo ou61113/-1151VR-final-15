@@ -6,8 +6,8 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/Level3.unity
-    guid: 228f3489f03fbc4418c640dfd12454be
+    path: Assets/Scenes/Tests/DialogueTest.unity
+    guid: 1d84c9e8f2b2d16429865efde83c0ec4
   - enabled: 1
     path: Assets/Scenes/MainMenu.unity
     guid: f088484c4454db043aa7d0d9dce77ee5
@@ -20,6 +20,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Level2.unity
     guid: a7bda1c0917dcf34ab0a1705d7c8d9a7
+  - enabled: 1
+    path: Assets/Scenes/Level3.unity
+    guid: 228f3489f03fbc4418c640dfd12454be
   - enabled: 1
     path: Assets/Scenes/Transition.unity
     guid: eb3bb35a3d6df2241b4a781f5a9dbee9
