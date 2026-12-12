@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // 掛在 Player 上；hearts 拖入 Canvas 上的三個愛心 Image
@@ -26,7 +25,12 @@ public class PlayerHealth : MonoBehaviour
         UpdateHearts();
 
         if (hp == 0)
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        {
+            if (GameFlowManager.Instance != null)
+                GameFlowManager.Instance.RestartLevel(); // 組員的共用流程：重新挑戰關卡
+            else
+                Debug.LogWarning("找不到 GameFlowManager：請從主選單場景開始測試，或先把它放進場景");
+        }
     }
 
     // 給補血道具用；滿血時回傳 false
