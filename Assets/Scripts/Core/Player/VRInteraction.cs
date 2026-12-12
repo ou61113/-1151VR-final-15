@@ -12,6 +12,11 @@ public class VRInteraction : MonoBehaviour
 
     void Update()
     {
+        if (DialogueManager.Instance != null &&
+            DialogueManager.Instance.IsPlaying)
+        {
+            return;
+        }
         if (playerController != null &&
             !playerController.controlEnabled)
             return;
