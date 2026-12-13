@@ -1,0 +1,18 @@
+newmtl fabric_gray
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.05 0.05 0.05
+Ns 10
+d 1
+illum 2
+map_Kd fabric_gray.png
+
+newmtl dark_metal
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.05 0.05 0.05
+Ns 10
+d 1
+illum 2
+map_Kd dark_metal.png
+

@@ -1,0 +1,18 @@
+newmtl frame_wood
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.05 0.05 0.05
+Ns 10
+d 1
+illum 2
+map_Kd frame_wood.png
+
+newmtl poster_placeholder
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.05 0.05 0.05
+Ns 10
+d 1
+illum 2
+map_Kd poster_placeholder.png
+
