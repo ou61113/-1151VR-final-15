@@ -118,7 +118,8 @@ public class CombatController : MonoBehaviour
             target = hit.collider.GetComponentInParent<Pickup>();
 
         if (promptText != null)
-            promptText.text = target != null ? "Press F / X" : "";
+            promptText.text = target == null ? ""
+                : (Gamepad.current != null ? "Press X to pick up" : "Press F to pick up");
 
         if (target != null && interact.WasPressedThisFrame())
             target.Collect(this);
