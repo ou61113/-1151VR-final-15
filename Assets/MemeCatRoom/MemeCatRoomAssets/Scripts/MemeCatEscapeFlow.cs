@@ -237,7 +237,8 @@ public class MemeCatEscapeFlow : MonoBehaviour
             yield break;
         }
         yield return new WaitForSeconds(nextSceneDelay);
-        SceneManager.LoadScene(nextSceneName);
+        //SceneManager.LoadScene(nextSceneName);
+        GameFlowManager.Instance.CompleteLevel();
     }
 
     // ───────────────────────── 題目面板 ─────────────────────────
