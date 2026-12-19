@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using System.Collections;
@@ -7,12 +6,14 @@ public class GameFlowManager : MonoBehaviour
 {
     public static GameFlowManager Instance { get; private set; }
 
-    public string PreviousScene { get; private set; }
-    public string NextScene { get; private set; }
+    // 目前迷宮的劇情進度
+    public int MazeStage { get; private set; } = 1;
 
     public bool IsLoading { get; private set; }
 
-    // 即使直接從任意關卡開始，也會建立管理器
+    public string PreviousScene { get; private set; }
+    public string NextScene { get; private set; }
+
     [RuntimeInitializeOnLoadMethod(
         RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Initialize()
@@ -36,15 +37,10 @@ public class GameFlowManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    // 開始遊戲
+    // 從主選單開始遊戲
     public void StartGame()
     {
-        if (IsLoading) return;
-
-        PreviousScene = null;
-        NextScene = null;
-
-        LoadScene("Opening");
+        LoadScene("Opening", 1);
     }
 
     // 完成目前關卡或劇情
@@ -58,19 +54,34 @@ public class GameFlowManager : MonoBehaviour
         switch (current)
         {
             case "Opening":
-                BeginTransition("Level1");
-                break;
-
-            case "Level1":
-                BeginTransition("Level2");
-                break;
-
-            case "Level2":
-                BeginTransition("Level3");
+                LoadScene("Level3", 1);
                 break;
 
             case "Level3":
-                BeginTransition("Ending");
+
+                switch (MazeStage)
+                {
+                    case 1:
+                        LoadScene("Level1");
+                        break;
+
+                    case 2:
+                        LoadScene("Level2");
+                        break;
+
+                    case 3:
+                        LoadScene("Ending");
+                        break;
+                }
+
+                break;
+
+            case "Level1_Treasure":
+                LoadScene("Level3", 2);
+                break;
+
+            case "Level2_Forest":
+                LoadScene("Level3", 3);
                 break;
 
             case "Ending":
@@ -79,75 +90,64 @@ public class GameFlowManager : MonoBehaviour
 
             default:
                 Debug.LogWarning(
-                    "No next level for: " + current);
+                    "Unknown scene: " + current);
                 break;
         }
     }
 
-    // 進入共用轉場
-    void BeginTransition(string target)
-    {
-        PreviousScene =
-            SceneManager.GetActiveScene().name;
-
-        NextScene = target;
-
-        LoadScene("Transition");
-    }
-
-    // 轉場結束，進入下一關
-    public void FinishTransition()
-    {
-        if (IsLoading) return;
-
-        if (SceneManager.GetActiveScene().name
-            != "Transition")
-            return;
-
-        if (string.IsNullOrEmpty(NextScene))
-        {
-            Debug.LogWarning("No target scene.");
-            return;
-        }
-
-        LoadScene(NextScene);
-    }
-
-    // 重新挑戰目前關卡
+    // 重新挑戰目前關卡，保留劇情進度
     public void RestartLevel()
     {
-        if (IsLoading) return;
-
-        string current =
-            SceneManager.GetActiveScene().name;
-
-        LoadScene(current);
+        LoadScene(SceneManager.GetActiveScene().name);
     }
 
-    // 返回主選單
+    // 回主選單並重設進度
     public void ReturnToMenu()
     {
-        if (IsLoading) return;
-
-        PreviousScene = null;
-        NextScene = null;
-
-        LoadScene("MainMenu");
+        LoadScene("MainMenu", 1);
     }
 
-    // 統一處理場景載入
-    void LoadScene(string sceneName)
+    // 供迷宮獨立測試使用
+    public void SetMazeStageForTest(int stage)
+    {
+        if (!IsLoading)
+            MazeStage = Mathf.Clamp(stage, 1, 3);
+    }
+
+    // 暫時保留舊版 API，避免舊腳本編譯失敗
+    public void FinishTransition()
+    {
+        if (SceneManager.GetActiveScene().name == "Transition"
+            && !string.IsNullOrEmpty(NextScene)
+            && NextScene != "Transition")
+        {
+            LoadScene(NextScene);
+        }
+    }
+
+    void LoadScene(string sceneName, int mazeStage = 0)
     {
         if (IsLoading) return;
 
         if (!Application.CanStreamedLevelBeLoaded(sceneName))
         {
-            Debug.LogError(
-                "Scene not found: " + sceneName);
+            Debug.LogError("Scene not found: " + sceneName);
             return;
         }
 
+        if (mazeStage != 0)
+            MazeStage = mazeStage;
+
+        PreviousScene =
+            SceneManager.GetActiveScene().name;
+
+        NextScene = sceneName;
+
         IsLoading = true;
+
+        // 避免上一關暫停狀態影響下一關
+        Time.timeScale = 1f;
+
         StartCoroutine(LoadSceneRoutine(sceneName));
     }
 
@@ -161,4 +161,3 @@ public class GameFlowManager : MonoBehaviour
         IsLoading = false;
     }
 }
-
