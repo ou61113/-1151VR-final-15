@@ -31,6 +31,8 @@ public class DialogueManager : MonoBehaviour
     [Header("Settings")]
     public float typingSpeed = 0.05f;
 
+    private bool previousControlState;
+
     public bool IsPlaying { get; private set; }
 
     private DialogueLine[] lines;
@@ -96,7 +98,11 @@ public class DialogueManager : MonoBehaviour
         startFrame = Time.frameCount;
 
         if (lockPlayer && playerController != null)
+        {
+            previousControlState =
+                playerController.controlEnabled;
             playerController.SetControlEnabled(false);
+        }
 
         dialoguePanel.SetActive(true);
 
@@ -170,7 +176,11 @@ public class DialogueManager : MonoBehaviour
         dialoguePanel.SetActive(false);
 
         if (lockPlayer && playerController != null)
-            playerController.SetControlEnabled(true);
+        {
+            playerController.SetControlEnabled(
+                previousControlState
+            );
+        }
 
         Action callback = onFinished;
         onFinished = null;
