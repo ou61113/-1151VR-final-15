@@ -61,6 +61,12 @@ public class DialogueTrigger : MonoBehaviour
 
     IEnumerator PlayRoutine()
     {
+        // 等待轉場全部結束
+        while (GameFlowManager.Instance != null &&
+               GameFlowManager.Instance.IsLoading)
+        {
+            yield return null;
+        }
         if (delay > 0)
             yield return new WaitForSecondsRealtime(delay);
 

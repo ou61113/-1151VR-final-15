@@ -12,6 +12,11 @@ public class VRInteraction : MonoBehaviour
 
     void Update()
     {
+        if (GameFlowManager.Instance != null &&
+            GameFlowManager.Instance.IsLoading)
+        {
+            return;
+        }
         if (DialogueManager.Instance != null &&
             DialogueManager.Instance.IsPlaying)
         {
