@@ -32,6 +32,11 @@ public class VRPlayerController : MonoBehaviour
 
     void Update()
     {
+        if (GameFlowManager.Instance != null &&
+            GameFlowManager.Instance.IsLoading)
+        {
+            return;
+        }
         Vector2 moveInput = Vector2.zero;
         float turnInput = 0f;
 

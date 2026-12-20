@@ -58,6 +58,11 @@ public class DialogueManager : MonoBehaviour
 
     void Update()
     {
+        if (GameFlowManager.Instance != null &&
+            GameFlowManager.Instance.IsLoading)
+        {
+            return;
+        }
         if (!IsPlaying) return;
 
         // 避免觸發對話的同一次按鍵跳過字幕
