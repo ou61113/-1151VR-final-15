@@ -66,6 +66,7 @@ public class CardboardStartup : MonoBehaviour
         {
             Api.ReloadDeviceParams();
         }
+        if (!Application.isMobilePlatform) return; // 電腦和編輯器沒有 Cardboard，略過
 
         Api.UpdateScreenParams();
     }

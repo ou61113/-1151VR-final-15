@@ -21,12 +21,15 @@ public class CombatController : MonoBehaviour
     public float throwCooldown = 0.4f;
 
     [Header("互動")]
-    public float interactRange = 3f;
+    public float interactRange = 3.5f;
+    public float interactAngle = 20f; // 視線中心往外多大角度內都算瞄準到（越大越好撿）
 
     [Header("UI")]
     public Image stickSlot, stoneSlot;
     public TMP_Text stoneCountText, promptText;
     public WeaponViewmodel view; // 手上武器的外觀（可留空）
+    public string pickupGamepad = "按 X 拾取";
+    public string pickupKeyboard = "按 F 拾取";
     public Color selectedColor = Color.white;
     public Color normalColor = new Color(1f, 1f, 1f, 0.4f);
 
@@ -42,6 +45,7 @@ public class CombatController : MonoBehaviour
         attack = new InputAction("Attack");
         attack.AddBinding("<Gamepad>/rightTrigger");
         attack.AddBinding("<Keyboard>/space");
+        attack.AddBinding("<Mouse>/leftButton"); // 筆電用滑鼠左鍵攻擊
 
         switchWeapon = new InputAction("Switch");
         switchWeapon.AddBinding("<Gamepad>/leftShoulder");
@@ -114,12 +118,28 @@ public class CombatController : MonoBehaviour
     void UpdateInteract()
     {
         target = null;
-        if (Physics.Raycast(cam.position, cam.forward, out RaycastHit hit, interactRange))
-            target = hit.collider.GetComponentInParent<Pickup>();
+
+        // 找範圍內所有可撿的東西，挑「最靠近視線中心」的那個
+        // （不用射線，不會被玩家自己的碰撞體、門的觸發區或太小的碰撞體擋住）
+        float bestAngle = interactAngle;
+        var cols = Physics.OverlapSphere(cam.position, interactRange, ~0, QueryTriggerInteraction.Collide);
+        foreach (var col in cols)
+        {
+            var p = col.GetComponentInParent<Pickup>();
+            if (p == null) continue;
+
+            Vector3 dir = col.bounds.center - cam.position;
+            float angle = Vector3.Angle(cam.forward, dir);
+            if (angle < bestAngle)
+            {
+                bestAngle = angle;
+                target = p;
+            }
+        }
 
         if (promptText != null)
             promptText.text = target == null ? ""
-                : (Gamepad.current != null ? "Press X to pick up" : "Press F to pick up");
+                : (Gamepad.current != null ? pickupGamepad : pickupKeyboard);
 
         if (target != null && interact.WasPressedThisFrame())
             target.Collect(this);

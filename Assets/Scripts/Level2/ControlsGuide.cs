@@ -13,9 +13,11 @@ public class ControlsGuide : MonoBehaviour
     public float fadeTime = 0.5f;
 
     [TextArea(5, 10)]
-    public string gamepadText = "Left Stick  Move\nRight Stick  Turn\nRT  Attack\nLB / RB  Switch weapon\nX  Pick up";
+    public string gamepadText = "左搖桿  移動\n右搖桿  轉視角\nRT  攻擊\nLB / RB  切換武器\nX  拾取";
     [TextArea(5, 10)]
-    public string keyboardText = "W A S D  Move\nQ / E  Turn\nSpace  Attack\nR  Switch weapon\nF  Pick up";
+    public string keyboardText = "W A S D  移動\n滑鼠  轉視角\n空白鍵 / 左鍵  攻擊\nR  切換武器\nF  拾取";
+
+    public string footerText = "[Select / H]  顯示或隱藏說明";
 
     InputAction toggle;
     bool visible;
@@ -48,7 +50,7 @@ public class ControlsGuide : MonoBehaviour
     {
         // 有接手把就顯示手把的按鍵，否則顯示鍵盤
         string keys = Gamepad.current != null ? gamepadText : keyboardText;
-        guideText.text = keys + "\n\n[Select / H]  Show / hide help";
+        guideText.text = keys + "\n\n" + footerText;
         SetVisible(true);
     }
 
