@@ -13,6 +13,17 @@ public class DialogueLine
     [TextArea(2, 5)]
     public string content;
 }
+
+[Serializable]
+public class SpeakerAudio
+{
+    public string speakerName;
+    public AudioClip audioClip;
+
+    [Range(0f, 1f)]
+    public float volume = 1f;
+}
+
 [DefaultExecutionOrder(100)]
 public class DialogueManager : MonoBehaviour
 {
@@ -31,7 +42,22 @@ public class DialogueManager : MonoBehaviour
     [Header("Settings")]
     public float typingSpeed = 0.05f;
 
+    [Header("Speaker Audio")]
+    public AudioSource speakerAudioSource;
+
+    public SpeakerAudio[] speakerAudios;
+
+    private bool previousControlState;
+
     public bool IsPlaying { get; private set; }
+    // 目前正在說話的角色
+    public string CurrentSpeaker { get; private set; } = "";
+
+// 目前文字是否正在逐字顯示
+    public bool IsTyping => isTyping;
+
+// 每次開始新的一句話時增加
+    public int LineVersion { get; private set; }
 
     private DialogueLine[] lines;
     private int index;
@@ -56,6 +82,11 @@ public class DialogueManager : MonoBehaviour
 
     void Update()
     {
+        if (GameFlowManager.Instance != null &&
+            GameFlowManager.Instance.IsLoading)
+        {
+            return;
+        }
         if (!IsPlaying) return;
 
         // 避免觸發對話的同一次按鍵跳過字幕
@@ -78,6 +109,38 @@ public class DialogueManager : MonoBehaviour
             Next();
     }
 
+    void PlaySpeakerAudio(string speaker)
+    {
+        if (speakerAudioSource == null)
+            return;
+
+    // 停止上一句音效，避免重疊
+        speakerAudioSource.Stop();
+
+        if (speakerAudios == null ||
+            string.IsNullOrWhiteSpace(speaker))
+            return;
+
+    // 移除名稱前後空白
+        speaker = speaker.Trim();
+
+        foreach (SpeakerAudio data in speakerAudios)
+        {
+            if (data == null ||
+                data.audioClip == null)
+                continue;
+
+            if (data.speakerName?.Trim() == speaker)
+            {
+                speakerAudioSource.PlayOneShot(
+                    data.audioClip,
+                    data.volume
+                );
+
+                return;
+            }
+        }
+    }
     public void PlayDialogue(
         DialogueLine[] newLines,
         bool disableMovement = true,
@@ -96,7 +159,11 @@ public class DialogueManager : MonoBehaviour
         startFrame = Time.frameCount;
 
         if (lockPlayer && playerController != null)
+        {
+            previousControlState =
+                playerController.controlEnabled;
             playerController.SetControlEnabled(false);
+        }
 
         dialoguePanel.SetActive(true);
 
@@ -105,10 +172,22 @@ public class DialogueManager : MonoBehaviour
 
     void ShowLine()
     {
-        speakerText.text = lines[index].speaker;
+    // 記錄目前說話者
+    CurrentSpeaker =
+        lines[index].speaker?.Trim() ?? "";
 
-        typingCoroutine = StartCoroutine(
-            TypeText(lines[index].content));
+    // 記錄新的一句台詞
+    LineVersion++;
+
+    // 顯示角色名稱
+    speakerText.text = CurrentSpeaker;
+
+    // 播放角色專屬音效
+    PlaySpeakerAudio(CurrentSpeaker);
+
+    // 開始打字機效果
+    typingCoroutine = StartCoroutine(
+        TypeText(lines[index].content));
     }
 
     IEnumerator TypeText(string sentence)
@@ -166,11 +245,17 @@ public class DialogueManager : MonoBehaviour
     {
         IsPlaying = false;
         isTyping = false;
-
+        CurrentSpeaker = "";
+        if (speakerAudioSource != null)
+        speakerAudioSource.Stop();
         dialoguePanel.SetActive(false);
 
         if (lockPlayer && playerController != null)
-            playerController.SetControlEnabled(true);
+        {
+            playerController.SetControlEnabled(
+                previousControlState
+            );
+        }
 
         Action callback = onFinished;
         onFinished = null;

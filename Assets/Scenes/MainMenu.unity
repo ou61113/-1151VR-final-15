@@ -146,7 +146,7 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 2
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.31713066, g: 0.5412592, b: 0.554717, a: 1}
   m_Intensity: 10
   m_Range: 20
   m_SpotAngle: 30
@@ -323,7 +323,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: -0.25, z: 0}
-  m_LocalScale: {x: 20, y: 0.5, z: 20}
+  m_LocalScale: {x: 1, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -512,6 +512,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 5383208057041196575, guid: 0b221166528619a4da9abaeee0238db5, type: 3}
+      propertyPath: m_BackGroundColor.b
+      value: 0.17735851
+      objectReference: {fileID: 0}
+    - target: {fileID: 5383208057041196575, guid: 0b221166528619a4da9abaeee0238db5, type: 3}
+      propertyPath: m_BackGroundColor.g
+      value: 0.13012664
+      objectReference: {fileID: 0}
+    - target: {fileID: 5383208057041196575, guid: 0b221166528619a4da9abaeee0238db5, type: 3}
+      propertyPath: m_BackGroundColor.r
+      value: 0.09470274
+      objectReference: {fileID: 0}
     - target: {fileID: 6601050626255369929, guid: 0b221166528619a4da9abaeee0238db5, type: 3}
       propertyPath: m_Name
       value: VRPlayer
