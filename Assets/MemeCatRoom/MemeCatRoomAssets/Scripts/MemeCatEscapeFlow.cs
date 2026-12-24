@@ -32,26 +32,38 @@ public class MemeCatEscapeFlow : MonoBehaviour
     [Header("貓咪全找到後的題目：全部答對拿到鑰匙")]
     public List<MemeCatQuestion> keyQuestions = new List<MemeCatQuestion>
     {
-        new MemeCatQuestion("What color is the meme cat in the cooking pot?", 0, "Orange & white", "Black & white", "Gray"),
-        new MemeCatQuestion("Which meme cat turned itself into a fruit?", 1, "Bagel cat", "Apple cat", "Muscle cat"),
-        new MemeCatQuestion("What does the cat do in the OIIA OIIA meme?", 2, "Sleeps", "Eats snacks", "Keeps spinning"),
+        new MemeCatQuestion("鍋子裡的迷因貓是什麼顏色？", 0, "橘白色", "黑白色", "灰色"),
+        new MemeCatQuestion("哪一隻迷因貓把自己變成了水果？", 1, "貝果貓", "蘋果貓", "肌肉貓"),
+        new MemeCatQuestion("OIIA OIIA 迷因裡的貓咪在做什麼？", 2, "睡覺", "吃罐罐", "一直旋轉"),
     };
 
     [Header("寶箱裡的最終題目：答對就能逃出")]
     public List<MemeCatQuestion> finalQuestions = new List<MemeCatQuestion>
     {
-        new MemeCatQuestion("What appeared on the head of the cat on the computer chair?", 1, "A heart", "A loading icon", "A question mark"),
+        new MemeCatQuestion("電腦椅上的那隻貓，頭上出現了什麼？", 1, "一顆愛心", "讀取中的轉圈圖示", "一個問號"),
     };
 
     [Header("提示")]
     [Tooltip("遊戲開始幾秒後，迷因貓頭上才出現星星提示（180 = 3 分鐘）")]
     public float catHintDelay = 180f;
 
+    [Header("作答方式")]
+    [Tooltip("上下選答案、確定鍵送出。鍵盤：↑↓ 或 W／S 選擇，Enter 或空白鍵確定。手把：十字鍵或左搖桿上下選擇，A 鍵（PS 是 ✕）確定")]
+    public bool answerByDirection = true;
+    [Tooltip("也可以用視線盯著答案作答")]
+    public bool answerByGaze = false;
+
+    [Header("答題時暫停走路")]
+    [Tooltip("答題時把 VRPlayer 固定在原地，不管隊友用哪種方式讓角色移動都有效")]
+    public bool lockPlayerDuringQuiz = true;
+    [Tooltip("（選填）答題時要暫時關掉的走路腳本。不要放負責轉頭看的腳本")]
+    public Behaviour[] pauseDuringQuiz;
+
     [Header("場景物件（MemeCat 選單會自動填好）")]
     public Transform chest;
     public Transform door;
     public GameObject chestMarker;
-    public TMP_FontAsset font;          // 留空 = TextMeshPro 預設字型（英文沒問題）
+    public TMP_FontAsset font;          // 中文題目要放中文字型，例如 GenSenRounded2TW-B SDF
     public Material uiMaterial;
 
     [Header("音效（可留空）")]
@@ -61,7 +73,7 @@ public class MemeCatEscapeFlow : MonoBehaviour
     public AudioClip escapeSound;
 
     [Header("逃脫之後")]
-    [Tooltip("逃脫後要切換的場景名稱（要先加進 Build Profiles 的場景清單），留空就停在原地")]
+    [Tooltip("備用：專案裡沒有 GameFlowManager 時才會用到。有 GameFlowManager 就留空")]
     public string nextSceneName = "";
     public float nextSceneDelay = 3f;
 
@@ -70,6 +82,16 @@ public class MemeCatEscapeFlow : MonoBehaviour
     TextMeshPro titleText, questionText, feedbackText;
     readonly List<MemeCatGazeButton> buttons = new List<MemeCatGazeButton>();
     readonly List<TextMeshPro> buttonTexts = new List<TextMeshPro>();
+    GameObject selector;                // 指著目前選項的小箭頭
+    int selected;                       // 目前選到第幾個選項
+    float inputCooldownUntil;
+    bool stickHeld;
+    static Mesh arrowMesh;
+    bool[] pausedWasEnabled;
+    readonly List<Transform> lockedBodies = new List<Transform>();
+    readonly List<Vector3> lockedPositions = new List<Vector3>();
+
+    const float OptionWidth = 1.3f, OptionHeight = 0.16f, OptionTop = 0.08f, OptionGap = 0.19f;
     List<MemeCatQuestion> currentList;
     int qIndex;
     Action onQuizDone;
@@ -106,6 +128,102 @@ public class MemeCatEscapeFlow : MonoBehaviour
             Flash("HINT: FOLLOW THE STARS!", 3f);
         }
         UpdateHud();
+
+        if (panel != null && answerByDirection && !busy && Time.time >= inputCooldownUntil)
+        {
+            var q = currentList[qIndex];
+            int n = q.options != null ? Mathf.Min(q.options.Length, buttons.Count) : 0;
+            if (n > 0)
+            {
+                int move = ReadUpDown();
+                if (move != 0)
+                {
+                    selected = (selected + move + n) % n;
+                    Highlight();
+                }
+                if (ReadConfirm()) Choose(selected);
+            }
+        }
+    }
+
+    // 答題期間把玩家固定在原地（在隊友的移動腳本之後執行，把位置拉回來）
+    void LateUpdate()
+    {
+        for (int i = 0; i < lockedBodies.Count; i++)
+        {
+            var t = lockedBodies[i];
+            if (t == null || (t.position - lockedPositions[i]).sqrMagnitude < 0.000001f) continue;
+
+            var cc = t.GetComponent<CharacterController>();
+            if (cc != null && cc.enabled)
+            {
+                cc.enabled = false;
+                t.position = lockedPositions[i];
+                cc.enabled = true;
+            }
+            else t.position = lockedPositions[i];
+
+            var rb = t.GetComponent<Rigidbody>();
+            if (rb != null && !rb.isKinematic)
+            {
+                rb.position = lockedPositions[i];
+                rb.linearVelocity = Vector3.zero;
+            }
+        }
+    }
+
+    // 讀取上下：鍵盤 ↑↓／W S、手把十字鍵、左搖桿。往上回傳 -1、往下回傳 +1、沒按回傳 0
+    int ReadUpDown()
+    {
+        int d = 0;
+        float stickY = 0f;
+#if ENABLE_INPUT_SYSTEM
+        var kb = UnityEngine.InputSystem.Keyboard.current;
+        if (kb != null)
+        {
+            if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame) d = -1;
+            else if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame) d = 1;
+        }
+        var gp = UnityEngine.InputSystem.Gamepad.current;
+        if (gp != null)
+        {
+            if (d == 0)
+            {
+                if (gp.dpad.up.wasPressedThisFrame) d = -1;
+                else if (gp.dpad.down.wasPressedThisFrame) d = 1;
+            }
+            stickY = gp.leftStick.ReadValue().y;
+        }
+#endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+        if (d == 0)
+        {
+            if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) d = -1;
+            else if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) d = 1;
+        }
+        if (Mathf.Abs(stickY) < 0.1f) stickY = Input.GetAxisRaw("Vertical");
+#endif
+        // 搖桿要先回到中間，才能再移動一格
+        if (Mathf.Abs(stickY) < 0.3f) stickHeld = false;
+        if (d == 0 && !stickHeld && Mathf.Abs(stickY) >= 0.6f) d = stickY > 0f ? -1 : 1;
+        if (d != 0) stickHeld = true;
+        return d;
+    }
+
+    // 確定鍵：Enter／空白鍵、手把 A 鍵（PS 的 ✕）
+    static bool ReadConfirm()
+    {
+#if ENABLE_INPUT_SYSTEM
+        var kb = UnityEngine.InputSystem.Keyboard.current;
+        if (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) return true;
+        var gp = UnityEngine.InputSystem.Gamepad.current;
+        if (gp != null && gp.buttonSouth.wasPressedThisFrame) return true;
+#endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+        if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) ||
+            Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.JoystickButton0)) return true;
+#endif
+        return false;
     }
 
     // ───────────────────────── 流程 ─────────────────────────
@@ -230,15 +348,24 @@ public class MemeCatEscapeFlow : MonoBehaviour
         Play(escapeSound);
         Debug.Log("[MemeCat] 逃脫成功！");
 
+        // 先讓玩家看幾秒「YOU ESCAPED!」
+        yield return new WaitForSeconds(nextSceneDelay);
+
+        // 交給團隊的 GameFlowManager：Level1 → Transition → Level2
+        if (GameFlowManager.Instance != null)
+        {
+            GameFlowManager.Instance.CompleteLevel();
+            yield break;
+        }
+
+        // 備用：專案裡沒有 GameFlowManager 時，才用 Next Scene Name 直接切場景
         if (string.IsNullOrEmpty(nextSceneName)) yield break;
         if (!Application.CanStreamedLevelBeLoaded(nextSceneName))
         {
             Debug.LogWarning($"[MemeCat] 找不到場景 {nextSceneName}，請確認它有加進 Build Profiles 的場景清單。");
             yield break;
         }
-        yield return new WaitForSeconds(nextSceneDelay);
-        //SceneManager.LoadScene(nextSceneName);
-        GameFlowManager.Instance.CompleteLevel();
+        SceneManager.LoadScene(nextSceneName);
     }
 
     // ───────────────────────── 題目面板 ─────────────────────────
@@ -250,6 +377,59 @@ public class MemeCatEscapeFlow : MonoBehaviour
         onQuizDone = done;
         BuildPanel();
         ShowCurrent();
+        PauseMovement(true);
+        LockPlayer(true);
+    }
+
+    void LockPlayer(bool on)
+    {
+        lockedBodies.Clear();
+        lockedPositions.Clear();
+        if (!on || !lockPlayerDuringQuiz) return;
+
+        var vr = GameObject.Find("VRPlayer");
+        if (vr == null) return;
+        AddLock(vr.transform);
+        foreach (var cc in vr.GetComponentsInChildren<CharacterController>()) AddLock(cc.transform);
+        foreach (var rb in vr.GetComponentsInChildren<Rigidbody>()) AddLock(rb.transform);
+    }
+
+    void AddLock(Transform t)
+    {
+        if (lockedBodies.Contains(t)) return;
+        lockedBodies.Add(t);
+        lockedPositions.Add(t.position);
+    }
+
+    // 答題期間關掉走路腳本，答完恢復原本的開關狀態
+    void PauseMovement(bool pause)
+    {
+        if (pauseDuringQuiz == null) return;
+        if (pause)
+        {
+            pausedWasEnabled = new bool[pauseDuringQuiz.Length];
+            for (int i = 0; i < pauseDuringQuiz.Length; i++)
+            {
+                var b = pauseDuringQuiz[i];
+                if (b == null) continue;
+                pausedWasEnabled[i] = b.enabled;
+                b.enabled = false;
+
+                // 有剛體的話順便停住，避免暫停時還在滑動
+                var rb = b.GetComponentInParent<Rigidbody>();
+                if (rb != null && !rb.isKinematic)
+                {
+                    rb.linearVelocity = Vector3.zero;
+                    rb.angularVelocity = Vector3.zero;
+                }
+            }
+        }
+        else if (pausedWasEnabled != null)
+        {
+            for (int i = 0; i < pauseDuringQuiz.Length && i < pausedWasEnabled.Length; i++)
+                if (pauseDuringQuiz[i] != null) pauseDuringQuiz[i].enabled = pausedWasEnabled[i];
+            pausedWasEnabled = null;
+        }
     }
 
     void BuildPanel()
@@ -270,28 +450,69 @@ public class MemeCatEscapeFlow : MonoBehaviour
         panel.transform.position = cam.position + fwd * 1.8f;
         panel.transform.rotation = Quaternion.LookRotation(fwd);
 
-        MakeQuad(panel.transform, "Background", new Vector3(0f, 0f, 0.02f), new Vector2(1.7f, 1.32f), new Color(0.12f, 0.1f, 0.18f), false);
-        titleText    = MakeText(panel.transform, "Title",    new Vector3(0f, 0.52f, -0.01f), new Vector2(1.5f, 0.14f), 0.6f, Gold);
-        questionText = MakeText(panel.transform, "Question", new Vector3(0f, 0.3f, -0.01f),  new Vector2(1.5f, 0.32f), 0.85f, Color.white);
-        feedbackText = MakeText(panel.transform, "Feedback", new Vector3(0f, -0.56f, -0.01f), new Vector2(1.5f, 0.14f), 0.6f, Color.white);
+        MakeQuad(panel.transform, "Background", new Vector3(0f, -0.06f, 0.02f), new Vector2(1.75f, 1.5f), new Color(0.12f, 0.1f, 0.18f), false);
+        titleText = MakeText(panel.transform, "Title", new Vector3(0f, 0.6f, -0.01f), new Vector2(1.5f, 0.12f), 0.6f, Gold);
+        questionText = MakeText(panel.transform, "Question", new Vector3(0f, 0.37f, -0.01f), new Vector2(1.55f, 0.28f), 0.85f, Color.white);
+        feedbackText = MakeText(panel.transform, "Feedback", new Vector3(0f, -0.68f, -0.01f), new Vector2(1.5f, 0.12f), 0.6f, Color.white);
 
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < 4; i++)
         {
-            float y = 0.04f - i * 0.2f;
-            var q = MakeQuad(panel.transform, $"Option{i}", new Vector3(0f, y, 0f), new Vector2(1.3f, 0.16f), Color.white, true);
+            float y = OptionTop - i * OptionGap;
+            var q = MakeQuad(panel.transform, $"Option{i}", new Vector3(0f, y, 0f), new Vector2(OptionWidth, OptionHeight), Color.white, true);
             buttons.Add(q.AddComponent<MemeCatGazeButton>());
-            buttonTexts.Add(MakeText(panel.transform, $"OptionText{i}", new Vector3(0f, y, -0.01f), new Vector2(1.25f, 0.16f), 0.7f, Color.white));
+            buttonTexts.Add(MakeText(panel.transform, $"OptionText{i}", new Vector3(0f, y, -0.01f), new Vector2(OptionWidth - 0.08f, OptionHeight), 0.7f, Color.white));
         }
+
+        // 指著目前選項的箭頭（朝右）
+        selector = MakeArrow(panel.transform, new Vector3(-OptionWidth / 2f - 0.07f, OptionTop, -0.012f), -90f);
+    }
+
+    // 把目前選到的選項變亮，箭頭移過去
+    void Highlight()
+    {
+        for (int i = 0; i < buttons.Count; i++)
+            buttons[i].SetColor(i == selected ? buttons[i].hoverColor : buttons[i].normalColor);
+        if (selector != null)
+        {
+            var p = selector.transform.localPosition;
+            selector.transform.localPosition = new Vector3(p.x, OptionTop - selected * OptionGap, p.z);
+            selector.SetActive(answerByDirection);
+        }
+    }
+
+    // 按鈕左邊的小三角形箭頭（用網格畫，不靠字型，所以不會變成方塊）
+    GameObject MakeArrow(Transform parent, Vector3 localPos, float angle)
+    {
+        if (arrowMesh == null)
+        {
+            arrowMesh = new Mesh { name = "MemeCatArrow" };
+            arrowMesh.vertices = new[] { new Vector3(0f, 0.5f, 0f), new Vector3(0.45f, -0.35f, 0f), new Vector3(-0.45f, -0.35f, 0f) };
+            arrowMesh.triangles = new[] { 0, 1, 2, 0, 2, 1 };   // 正反兩面都畫
+            arrowMesh.RecalculateNormals();
+            arrowMesh.RecalculateBounds();
+        }
+        var go = new GameObject("Arrow");
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = localPos;
+        go.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
+        go.transform.localScale = Vector3.one * 0.08f;
+        go.AddComponent<MeshFilter>().sharedMesh = arrowMesh;
+        var r = go.AddComponent<MeshRenderer>();
+        if (uiMaterial != null) r.sharedMaterial = uiMaterial;
+        SetColor(r, Gold);
+        return go;
     }
 
     void ShowCurrent()
     {
         if (panel == null) return;
         var q = currentList[qIndex];
-        string title = stage == Stage.FinalQuiz ? "FINAL QUESTION" : "MEME CAT QUIZ";
+        string title = stage == Stage.FinalQuiz ? "最終題" : "迷因貓問答";
         titleText.text = $"{title}  {qIndex + 1}/{currentList.Count}";
         questionText.text = q.question;
-        feedbackText.text = "Look at an answer to choose it";
+        feedbackText.text = answerByDirection
+            ? (answerByGaze ? "上下鍵選擇、Enter 或 A 鍵確定，也可以盯著答案" : "上下鍵選擇，Enter 或手把 A 鍵確定")
+            : "盯著答案就能選擇";
         feedbackText.color = Color.white;
 
         for (int i = 0; i < buttons.Count; i++)
@@ -303,8 +524,10 @@ public class MemeCatEscapeFlow : MonoBehaviour
             buttonTexts[i].text = $"{(char)('A' + i)}. {q.options[i]}";
             int idx = i;
             buttons[i].onSelect = () => Choose(idx);
-            buttons[i].interactable = true;
+            buttons[i].interactable = answerByGaze;
         }
+        selected = 0;
+        Highlight();
         busy = false;
     }
 
@@ -315,16 +538,17 @@ public class MemeCatEscapeFlow : MonoBehaviour
         if (i == q.answer)
         {
             busy = true;
-            feedbackText.text = "Correct!";
+            feedbackText.text = "答對了！";
             feedbackText.color = Good;
             Play(correctSound);
             StartCoroutine(NextQuestion());
         }
         else
         {
-            feedbackText.text = "Nope, try again~";
+            feedbackText.text = "不對喔，再想想看～";
             feedbackText.color = Bad;
             Play(wrongSound);
+            inputCooldownUntil = Time.time + 0.4f;
         }
     }
 
@@ -341,6 +565,8 @@ public class MemeCatEscapeFlow : MonoBehaviour
         {
             Destroy(panel);
             panel = null;
+            PauseMovement(false);
+            LockPlayer(false);
             onQuizDone?.Invoke();
         }
     }
@@ -356,10 +582,10 @@ public class MemeCatEscapeFlow : MonoBehaviour
             switch (stage)
             {
                 case Stage.Collecting: s = $"MEME CATS {MemeCatCollectible.Collected}/{MemeCatCollectible.Total}"; break;
-                case Stage.FindChest:  s = "FIND THE TREASURE CHEST"; break;
-                case Stage.Escape:     s = "LOOK AT THE LIGHT TO ESCAPE"; break;
-                case Stage.Done:       s = "YOU ESCAPED!"; break;
-                default:               s = ""; break;
+                case Stage.FindChest: s = "FIND THE TREASURE CHEST"; break;
+                case Stage.Escape: s = "LOOK AT THE LIGHT TO ESCAPE"; break;
+                case Stage.Done: s = "YOU ESCAPED!"; break;
+                default: s = ""; break;
             }
         }
         if (gaze.hudText.text != s) gaze.hudText.text = s;
