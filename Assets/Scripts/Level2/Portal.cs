@@ -7,7 +7,7 @@ public class Portal : MonoBehaviour
     public GameObject closedDoor;   // 一開始顯示的門
     public GameObject openPortal;   // 集滿碎片後顯示的傳送門
     public TMP_Text messageText;    // 顯示「無法開啟」的提示文字
-    public string lockedFormat = "需要 {0} 片碎片才能開啟（{1}/{0}）"; // {0}=需要數量 {1}=目前數量
+    public string lockedFormat = "需要 {0} 片Oiia貓才能開啟（{1}/{0}）"; // {0}=需要數量 {1}=目前數量
 
     bool isOpen, triggered;
 

@@ -8,7 +8,7 @@ public class FragmentCounter : MonoBehaviour
 
     public int required = 10;
     public TMP_Text countText;
-    public string labelFormat = "碎片 {0}/{1}"; // {0}=目前數量 {1}=需要數量
+    public string labelFormat = "Oiia貓 {0}/{1}"; // {0}=目前數量 {1}=需要數量
     public FragmentViewmodel handView; // 手上的碎片外觀（可留空）
 
     [Header("音效（可留空）")]
