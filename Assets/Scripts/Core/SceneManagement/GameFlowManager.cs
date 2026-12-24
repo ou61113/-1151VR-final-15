@@ -9,7 +9,7 @@ public class GameFlowManager : MonoBehaviour
     public int MazeStage { get; private set; } = 1;
 
     public bool IsLoading { get; private set; }
-
+    public bool IsFinalEnding { get; private set; }
     public string PreviousScene { get; private set; }
     public string NextScene { get; private set; }
 
@@ -75,9 +75,7 @@ public class GameFlowManager : MonoBehaviour
                         break;
 
                     case 3:
-
-                        // 突破手機世界回到現實
-                        LoadScene("Ending", 0, true);
+                        FinishGame();
                         break;
                 }
 
@@ -106,6 +104,31 @@ public class GameFlowManager : MonoBehaviour
     public void RestartLevel()
     {
         LoadScene(SceneManager.GetActiveScene().name);
+    }
+
+    // 最終白光結局
+    public void FinishGame()
+    {
+        if (IsLoading || IsFinalEnding)
+            return;
+
+        if (!Application.CanStreamedLevelBeLoaded("MainMenu"))
+        {
+            Debug.LogError("MainMenu 尚未加入場景清單");
+            return;
+        }
+
+        IsFinalEnding = true;
+        IsLoading = true;
+
+        FadeColor = Color.white;
+
+        PreviousScene =
+            SceneManager.GetActiveScene().name;
+
+        NextScene = "MainMenu";
+
+        StartCoroutine(FinalEndingRoutine());
     }
 
     // 返回主選單
@@ -156,6 +179,50 @@ public class GameFlowManager : MonoBehaviour
 
         StartCoroutine(
             LoadSceneRoutine(sceneName, mazeStage));
+    }
+
+    IEnumerator FinalEndingRoutine()
+    {
+        VRScreenFade fade = VRScreenFade.Instance;
+
+        if (fade != null)
+        {
+        // 結局白光使用較慢的淡出速度
+            float originalTime = fade.fadeOutTime;
+
+            fade.fadeOutTime = 4f;
+
+            yield return fade.FadeOut(Color.white);
+
+            fade.fadeOutTime = originalTime;
+        }
+
+    // 全白停留三秒
+        yield return new WaitForSecondsRealtime(3f);
+
+    // 重設遊戲進度
+        MazeStage = 1;
+
+        Time.timeScale = 1f;
+
+    // 直接載入主選單
+        AsyncOperation operation =
+            SceneManager.LoadSceneAsync("MainMenu");
+
+        yield return operation;
+
+        yield return null;
+
+    // 主選單從白光中淡入
+        fade = VRScreenFade.Instance;
+
+        if (fade != null)
+        {
+            yield return fade.FadeIn();
+        }
+
+        IsFinalEnding = false;
+        IsLoading = false;
     }
 
     IEnumerator LoadSceneRoutine(
