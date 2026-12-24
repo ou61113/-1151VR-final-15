@@ -66,6 +66,10 @@ public class DialogueManager : MonoBehaviour
     private int startFrame;
 
     private Coroutine typingCoroutine;
+    // 自動播放功能
+    private bool autoPlay;
+    private float autoDelay;
+    private float autoTimer;
     private Action onFinished;
 
     void Awake()
@@ -82,31 +86,51 @@ public class DialogueManager : MonoBehaviour
 
     void Update()
     {
-        if (GameFlowManager.Instance != null &&
-            GameFlowManager.Instance.IsLoading)
+    // 場景轉換期間不處理字幕
+    if (GameFlowManager.Instance != null &&
+        GameFlowManager.Instance.IsLoading)
+    {
+        return;
+    }
+
+    if (!IsPlaying)
+        return;
+
+    // 避免觸發對話的按鍵同時跳過字幕
+    if (Time.frameCount == startFrame)
+        return;
+
+    Gamepad pad = Gamepad.current;
+
+    bool pressed = pad != null &&
+        pad.buttonSouth.wasPressedThisFrame;
+
+    // 電腦測試使用 Space
+    if (Application.isEditor &&
+        Keyboard.current != null)
+    {
+        pressed |= Keyboard.current.spaceKey
+            .wasPressedThisFrame;
+    }
+
+    // 保留手動快速顯示及切換功能
+    if (pressed)
+    {
+        Next();
+        return;
+    }
+
+    // 自動播放模式
+    if (autoPlay && !isTyping)
+    {
+        autoTimer += Time.unscaledDeltaTime;
+
+        if (autoTimer >= autoDelay)
         {
-            return;
-        }
-        if (!IsPlaying) return;
-
-        // 避免觸發對話的同一次按鍵跳過字幕
-        if (Time.frameCount == startFrame)
-            return;
-
-        Gamepad pad = Gamepad.current;
-
-        bool pressed = pad != null &&
-            pad.buttonSouth.wasPressedThisFrame;
-
-        if (Application.isEditor &&
-            Keyboard.current != null)
-        {
-            pressed |= Keyboard.current.spaceKey
-                .wasPressedThisFrame;
-        }
-
-        if (pressed)
+            autoTimer = 0f;
             Next();
+        }
+    }
     }
 
     void PlaySpeakerAudio(string speaker)
@@ -144,24 +168,36 @@ public class DialogueManager : MonoBehaviour
     public void PlayDialogue(
         DialogueLine[] newLines,
         bool disableMovement = true,
-        Action finished = null)
+        Action finished = null,
+        bool automatic = false,
+        float delayTime = 2f)
     {
         if (IsPlaying ||
-            newLines == null ||
-            newLines.Length == 0)
+        newLines == null ||
+        newLines.Length == 0)
             return;
 
         lines = newLines;
         index = 0;
+
         IsPlaying = true;
+
         lockPlayer = disableMovement;
         onFinished = finished;
+
         startFrame = Time.frameCount;
 
+    // 設定自動播放
+        autoPlay = automatic;
+        autoDelay = Mathf.Max(0f, delayTime);
+        autoTimer = 0f;
+
+    // 記錄玩家原本的操作狀態
         if (lockPlayer && playerController != null)
         {
             previousControlState =
                 playerController.controlEnabled;
+
             playerController.SetControlEnabled(false);
         }
 
@@ -172,73 +208,91 @@ public class DialogueManager : MonoBehaviour
 
     void ShowLine()
     {
-    // 記錄目前說話者
+    // 每句開始時重新計時
+    autoTimer = 0f;
+
     CurrentSpeaker =
         lines[index].speaker?.Trim() ?? "";
 
-    // 記錄新的一句台詞
     LineVersion++;
 
-    // 顯示角色名稱
     speakerText.text = CurrentSpeaker;
 
     // 播放角色專屬音效
     PlaySpeakerAudio(CurrentSpeaker);
 
-    // 開始打字機效果
-    typingCoroutine = StartCoroutine(
-        TypeText(lines[index].content));
+    // 開始逐字顯示
+        typingCoroutine = StartCoroutine(
+            TypeText(lines[index].content));
     }
 
     IEnumerator TypeText(string sentence)
     {
-        isTyping = true;
-        continueText.text = "× 快速顯示";
+    isTyping = true;
 
-        contentText.text = sentence;
-        contentText.maxVisibleCharacters = 0;
-        contentText.ForceMeshUpdate();
+    // 自動字幕不顯示按鍵提示
+    continueText.text =
+        autoPlay ? "" : "× 快速顯示";
 
-        int count = contentText.textInfo.characterCount;
+    contentText.text = sentence;
+    contentText.maxVisibleCharacters = 0;
 
-        for (int i = 1; i <= count; i++)
-        {
-            contentText.maxVisibleCharacters = i;
+    contentText.ForceMeshUpdate();
 
-            yield return new WaitForSecondsRealtime(
-                typingSpeed);
-        }
+    int count =
+        contentText.textInfo.characterCount;
 
-        isTyping = false;
-        continueText.text = "× 繼續";
+    for (int i = 1; i <= count; i++)
+    {
+        contentText.maxVisibleCharacters = i;
+
+        yield return new WaitForSecondsRealtime(
+            typingSpeed);
+    }
+
+    isTyping = false;
+
+    // 完整顯示後才開始計時
+    autoTimer = 0f;
+
+    continueText.text =
+        autoPlay ? "" : "× 繼續";
     }
 
     public void Next()
     {
-        if (!IsPlaying) return;
+    if (!IsPlaying)
+        return;
 
-        // 文字尚未顯示完畢：直接顯示整句
-        if (isTyping)
-        {
-            if (typingCoroutine != null)
-                StopCoroutine(typingCoroutine);
+    // 尚未打完，立即顯示整句
+    if (isTyping)
+    {
+        if (typingCoroutine != null)
+            StopCoroutine(typingCoroutine);
 
-            contentText.maxVisibleCharacters =
-                int.MaxValue;
+        contentText.maxVisibleCharacters =
+            int.MaxValue;
 
-            isTyping = false;
-            continueText.text = "× 繼續";
+        isTyping = false;
+        autoTimer = 0f;
 
-            return;
-        }
+        continueText.text =
+            autoPlay ? "" : "× 繼續";
 
-        // 文字已顯示完畢：進入下一句
-        index++;
+        return;
+    }
 
-        if (index < lines.Length)
-            ShowLine();
-        else
-            EndDialogue();
+    // 進入下一句
+    index++;
+
+    if (index < lines.Length)
+    {
+        ShowLine();
+    }
+    else
+    {
+        EndDialogue();
+    }
     }
 
     void EndDialogue()

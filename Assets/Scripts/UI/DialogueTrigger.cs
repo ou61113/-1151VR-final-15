@@ -17,6 +17,12 @@ public class DialogueTrigger : MonoBehaviour
     public bool disableMovement = true;
     public float delay = 0f;
 
+    [Header("Auto Dialogue")]
+    public bool autoPlay = false;
+
+    [Min(0f)]
+    public float autoDelay = 2f;
+
     [Header("Dialogue")]
     public DialogueLine[] dialogueLines;
 
@@ -82,7 +88,10 @@ public class DialogueTrigger : MonoBehaviour
         manager.PlayDialogue(
             dialogueLines,
             disableMovement,
-            () => onDialogueFinished?.Invoke());
+            () => onDialogueFinished?.Invoke(),
+            autoPlay,
+            autoDelay
+        );
     }
 
     // 對話結束後進入下一關

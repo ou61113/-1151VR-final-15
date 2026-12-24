@@ -611,3 +611,5 @@ MonoBehaviour:
   continueText: {fileID: 5505484268557589760}
   playerController: {fileID: 0}
   typingSpeed: 0.05
+  speakerAudioSource: {fileID: 0}
+  speakerAudios: []
