@@ -17,55 +17,69 @@ public static class MemeCatRoomBuilder
         "Rug", "WallOutlet", "NightLight", "Curtain", "CookingPot"
     };
 
+    // 房間大小：12 × 12 公尺（牆壁中心在 ±6，內側牆面在 ±5.75）
+    const float RoomSize = 12f;
+    const float Half = RoomSize / 2f;
+    static readonly Vector3 SpawnPos = new Vector3(0f, 0f, -4.5f);
+
     // 家具：名稱、位置、Y 軸旋轉
     static readonly (string name, Vector3 pos, float rotY)[] Furniture =
     {
         // ── 北牆 ──
-        ("ExitDoor",       new Vector3(0f,    0f,    9.75f),  180f),
-        ("Bookshelf",      new Vector3(-6.5f, 0f,    9.5f),   180f),
-        ("Curtain",        new Vector3(2f,    0f,    9f),     180f),
-        ("PosterFrame",    new Vector3(-3f,   2f,    9.7f),   180f),
-        ("PottedPlant",    new Vector3(-9f,   0f,    9f),       0f),
-        ("PottedPlant",    new Vector3(3.5f,  0f,    9.2f),     0f),
-        ("FloorLamp",      new Vector3(9f,    0f,    9f),       0f),
+        ("ExitDoor",       new Vector3(0f,     0f,    5.75f),  180f),
+        ("Bookshelf",      new Vector3(-3.5f,  0f,    5.5f),   180f),
+        ("Curtain",        new Vector3(2.6f,   0f,    5.0f),   180f),
+        ("PosterFrame",    new Vector3(-1.6f,  2f,    5.7f),   180f),
+        ("PottedPlant",    new Vector3(-5.3f,  0f,    5.3f),     0f),
+        ("PottedPlant",    new Vector3(4.3f,   0f,    5.35f),    0f),
+        ("FloorLamp",      new Vector3(5.3f,   0f,    5.3f),     0f),
         // ── 西牆：廚房 ──
-        ("KitchenCounter", new Vector3(-9.3f, 0f,    1.6f),    90f),
-        ("Stove",          new Vector3(-9.3f, 0f,    0.4f),    90f),
-        ("CookingPot",     new Vector3(-9.3f, 0.9f,  0.4f),     0f),
-        ("FoodBowl",       new Vector3(-8.5f, 0f,   -0.8f),     0f),
-        ("Sofa",           new Vector3(-5f,   0f,    5f),      90f),
+        ("KitchenCounter", new Vector3(-5.4f,  0f,    1.63f),   90f),
+        ("Stove",          new Vector3(-5.4f,  0f,    0.4f),    90f),
+        ("CookingPot",     new Vector3(-5.4f,  0.9f,  0.4f),     0f),
+        ("FoodBowl",       new Vector3(-4.7f,  0f,   -0.6f),     0f),
+        ("Sofa",           new Vector3(-3.0f,  0f,    3.6f),    90f),
         // ── 西南角：電腦角落 ──
-        ("ComputerDesk",   new Vector3(-9.2f, 0f,   -6f),      90f),
-        ("CRTMonitor",     new Vector3(-9.25f,0.75f,-6f),      90f),
-        ("Keyboard",       new Vector3(-8.97f,0.75f,-6f),      90f),
-        ("DeskStool",      new Vector3(-8.3f, 0f,   -6f),       0f),
-        ("CatTree",        new Vector3(-8.3f, 0f,   -8.8f),     0f),
+        ("ComputerDesk",   new Vector3(-5.42f, 0f,   -3.2f),    90f),
+        ("CRTMonitor",     new Vector3(-5.45f, 0.75f,-3.2f),    90f),
+        ("Keyboard",       new Vector3(-5.19f, 0.75f,-3.2f),    90f),
+        ("DeskStool",      new Vector3(-4.52f, 0f,   -3.2f),     0f),
+        ("CatTree",        new Vector3(-5.0f,  0f,   -5.0f),     0f),
         // ── 東牆：臥室 ──
-        ("Bed",            new Vector3(8.6f,  0f,    4f),     -90f),
-        ("Nightstand",     new Vector3(9.45f, 0f,    2.7f),   -90f),
-        ("CatCushion",     new Vector3(5.5f,  0f,    6f),       0f),
-        ("WallShelf",      new Vector3(9.6f,  1.3f, -2f),     -90f),
-        ("CDStack",        new Vector3(9.6f,  1.32f,-2f),     -90f),
-        ("WallOutlet",     new Vector3(9.75f, 0.45f,-3.2f),   -90f),
-        ("NightLight",     new Vector3(9.75f, 0.62f,-3.2f),   -90f),
+        ("Bed",            new Vector3(4.63f,  0f,    2.6f),   -90f),
+        ("Nightstand",     new Vector3(5.48f,  0f,    1.3f),   -90f),
+        ("CatCushion",     new Vector3(3.0f,   0f,    3.8f),     0f),
+        ("WallShelf",      new Vector3(5.6f,   1.3f, -1.2f),   -90f),
+        ("CDStack",        new Vector3(5.6f,   1.32f,-1.2f),   -90f),
+        ("WallOutlet",     new Vector3(5.75f,  0.45f,-2.2f),   -90f),
+        ("NightLight",     new Vector3(5.75f,  0.62f,-2.2f),   -90f),
         // ── 南邊 ──
-        ("CardboardBox",   new Vector3(5f,    0f,   -5f),       0f),
-        ("TreasureChest",  new Vector3(8f,    0f,   -9f),       0f),
-        ("Rug",            new Vector3(0f,    0f,    0f),       0f),
+        ("CardboardBox",   new Vector3(2.8f,   0f,   -2.6f),     0f),
+        ("TreasureChest",  new Vector3(4.6f,   0f,   -5.3f),     0f),
+        ("Rug",            new Vector3(0f,     0f,    0f),       0f),
     };
 
     // 7 隻迷因貓的藏身處：名稱、貓咪腳底的位置、貓咪高度
     // CatImages 裡的圖片依檔名順序（1_、2_…）對應到這裡的第 1、2… 個位置
     static readonly (string spot, Vector3 pos, float height)[] CatSpots =
     {
-        ("鍋子裡",     new Vector3(-9.3f, 0.95f,  0.4f),  0.5f),
-        ("書櫃頂上",   new Vector3(-6.5f, 2.0f,   9.5f),  0.55f),
-        ("紙箱後面",   new Vector3(5f,    0f,    -4.3f),  0.65f),
-        ("流理台上",   new Vector3(-9.2f, 0.905f, 1.6f),  0.5f),
-        ("窗簾後面",   new Vector3(2f,    0.05f,  9.4f),  0.55f),
-        ("貓跳台頂上", new Vector3(-8.5f, 1.14f, -8.95f), 0.45f),
-        ("電腦椅上",   new Vector3(-8.3f, 0.49f, -6f),    0.45f),
+        ("鍋子裡",     new Vector3(-5.4f,  0.95f,  0.4f),  0.5f),
+        ("書櫃頂上",   new Vector3(-3.5f,  2.0f,   5.5f),  0.55f),
+        ("紙箱後面",   new Vector3(2.8f,   0f,    -1.9f),  0.65f),
+        ("流理台上",   new Vector3(-5.3f,  0.905f, 1.63f), 0.5f),
+        ("窗簾後面",   new Vector3(2.6f,   0.05f,  5.4f),  0.55f),
+        ("貓跳台頂上", new Vector3(-5.2f,  1.14f, -5.15f), 0.45f),
+        ("電腦椅上",   new Vector3(-4.52f, 0.49f, -3.2f),  0.45f),
     };
+
+    // 暖色燈光的位置
+    static readonly Vector3[] LightPos =
+    {
+        new Vector3(0f, 3.5f, 0f), new Vector3(-3.5f, 3.5f, 3.5f), new Vector3(3.5f, 3.5f, -3.5f),
+        new Vector3(3.5f, 3.5f, 3.5f), new Vector3(-3.5f, 3.5f, -3.5f)
+    };
+    const float LightRange = 7f;
+    static readonly Vector3 ScreenGlowPos = new Vector3(-4.9f, 1.1f, -3.2f);
 
     // ───────────────────────── 選單 1：貼圖設定 ─────────────────────────
     [MenuItem("MemeCat/1. 設定復古貼圖")]
@@ -106,20 +120,18 @@ public static class MemeCatRoomBuilder
         }
 
         string matFolder = MatFolder(folders);
-        Material floorMat = MakeMat(folders, matFolder, "MC_Floor", "floor_checker", new Vector2(10, 10));
-        Material wallMat = MakeMat(folders, matFolder, "MC_Wall", "wood_wall", new Vector2(5, 1));
-        Material ceilingMat = MakeMat(folders, matFolder, "MC_Ceiling", "fabric_cream", new Vector2(6, 6));
+        Material floorMat, wallMat, ceilingMat;
+        MakeRoomMats(folders, matFolder, out floorMat, out wallMat, out ceilingMat);
 
         var root = new GameObject("MemeCatRoom");
         Undo.RegisterCreatedObjectUndo(root, "Build MemeCat Room");
 
         var structure = Child(root, "Structure");
-        Prim(PrimitiveType.Plane, "Floor", structure, new Vector3(0, 0.01f, 0), new Vector3(2, 1, 2), floorMat);
-        Prim(PrimitiveType.Cube, "Wall_North", structure, new Vector3(0, 2, 10), new Vector3(20, 4, 0.5f), wallMat);
-        Prim(PrimitiveType.Cube, "Wall_South", structure, new Vector3(0, 2, -10), new Vector3(20, 4, 0.5f), wallMat);
-        Prim(PrimitiveType.Cube, "Wall_East", structure, new Vector3(10, 2, 0), new Vector3(0.5f, 4, 20), wallMat);
-        Prim(PrimitiveType.Cube, "Wall_West", structure, new Vector3(-10, 2, 0), new Vector3(0.5f, 4, 20), wallMat);
-        Prim(PrimitiveType.Cube, "Ceiling", structure, new Vector3(0, 4.1f, 0), new Vector3(20, 0.2f, 20), ceilingMat);
+        foreach (var part in StructureParts())
+        {
+            Material m = part.name == "Floor" ? floorMat : part.name == "Ceiling" ? ceilingMat : wallMat;
+            Prim(part.name == "Floor" ? PrimitiveType.Plane : PrimitiveType.Cube, part.name, structure, part.pos, part.scale, m);
+        }
 
         var furnitureRoot = Child(root, "Furniture");
         foreach (var f in Furniture)
@@ -136,20 +148,15 @@ public static class MemeCatRoomBuilder
         }
 
         var lights = Child(root, "Lights");
-        Vector3[] lightPos =
-        {
-            new Vector3(0, 3.5f, 0), new Vector3(-6, 3.5f, 6), new Vector3(6, 3.5f, -6),
-            new Vector3(6, 3.5f, 6), new Vector3(-6, 3.5f, -6)
-        };
-        for (int i = 0; i < lightPos.Length; i++)
+        for (int i = 0; i < LightPos.Length; i++)
         {
             var l = new GameObject($"WarmLight_{i + 1}");
             l.transform.SetParent(lights.transform, false);
-            l.transform.localPosition = lightPos[i];
+            l.transform.localPosition = LightPos[i];
             var light = l.AddComponent<Light>();
             light.type = LightType.Point;
             light.color = new Color(1f, 0.82f, 0.62f);
-            light.range = 9f;
+            light.range = LightRange;
             light.intensity = 2f;
         }
 
@@ -157,7 +164,8 @@ public static class MemeCatRoomBuilder
         if (vr != null)
         {
             Undo.RecordObject(vr.transform, "Move VRPlayer");
-            vr.transform.position = new Vector3(0, vr.transform.position.y, -8);
+            Vector3 sp = root.transform.TransformPoint(SpawnPos);
+            vr.transform.position = new Vector3(sp.x, vr.transform.position.y, sp.z);
             vr.transform.rotation = Quaternion.identity;
         }
 
@@ -295,6 +303,8 @@ public static class MemeCatRoomBuilder
         flow.door = door;
         flow.uiMaterial = MakeColorMat(matFolder, "MC_UI", Color.white);
         if (flow.font == null) flow.font = FindChineseFont();
+        if (flow.pauseDuringQuiz == null || flow.pauseDuringQuiz.Length == 0)
+            flow.pauseDuringQuiz = FindMovementScripts();
 
         var target = chest.GetComponent<MemeCatFlowTarget>();
         if (target == null) target = Undo.AddComponent<MemeCatFlowTarget>(chest.gameObject);
@@ -387,6 +397,157 @@ public static class MemeCatRoomBuilder
 
         Debug.Log($"[MemeCat] 修復完成：清掉 {removed} 個遺失的元件，重新設定 {fixedCats} 隻貓。記得按 Ctrl+S 存檔。");
         if (camWarning != null) EditorUtility.DisplayDialog("MemeCat", camWarning, "好");
+    }
+
+    // 在 VRPlayer 身上找名字像「走路／移動」的腳本，答題時要暫停它們
+    static Behaviour[] FindMovementScripts()
+    {
+        var vr = GameObject.Find("VRPlayer");
+        if (vr == null) return new Behaviour[0];
+
+        string[] include = { "Move", "Movement", "Walk", "Locomotion", "Motor", "PlayerController", "FirstPersonController", "CharacterControl" };
+        string[] exclude = { "Look", "Camera", "Gaze", "Reticle", "Cardboard", "Tracked", "MemeCat" };
+
+        var found = new List<Behaviour>();
+        foreach (var mb in vr.GetComponentsInChildren<MonoBehaviour>(true))
+        {
+            if (mb == null) continue;
+            string n = mb.GetType().Name;
+            if (include.Any(k => n.IndexOf(k, System.StringComparison.OrdinalIgnoreCase) >= 0) &&
+                !exclude.Any(k => n.IndexOf(k, System.StringComparison.OrdinalIgnoreCase) >= 0))
+                found.Add(mb);
+        }
+
+        if (found.Count > 0)
+            Debug.Log("[MemeCat] 答題時會暫停這些腳本：" + string.Join("、", found.Select(f => $"{f.gameObject.name}/{f.GetType().Name}")));
+        else
+            Debug.LogWarning("[MemeCat] 在 VRPlayer 上找不到像是走路的腳本，請手動把它拖到 MemeCatEscapeFlow 的 Pause During Quiz 欄位。");
+        return found.ToArray();
+    }
+
+    // ───────────────────────── 選單 6：套用小房間配置 ─────────────────────────
+    // 不重蓋房間：把現有的牆、家具、貓、燈、玩家移到 12×12 的位置（已經掛好的腳本、音效、題目都保留）
+    [MenuItem("MemeCat/6. 套用小房間配置（12×12）")]
+    static void ApplyCompactLayout()
+    {
+        var room = GameObject.Find("MemeCatRoom");
+        if (room == null)
+        {
+            EditorUtility.DisplayDialog("MemeCat", "找不到 MemeCatRoom，請先按「2. 自動蓋好整個房間」。", "好");
+            return;
+        }
+        Transform root = room.transform;
+        float scale = root.lossyScale.x;
+
+        // 地板、牆、天花板
+        var structure = root.Find("Structure");
+        if (structure != null)
+            foreach (var part in StructureParts())
+            {
+                var t = structure.Find(part.name);
+                if (t == null) continue;
+                Undo.RecordObject(t, "Compact Room");
+                t.localPosition = part.pos;
+                t.localScale = part.scale;
+            }
+
+        // 地板、牆的花紋密度跟著房間大小調整
+        string[] folders = PackFolders();
+        if (folders.Length > 0) MakeRoomMats(folders, MatFolder(folders), out _, out _, out _);
+
+        // 家具：依名稱（和同名的出現順序）對應到表格
+        int moved = 0;
+        var furniture = root.Find("Furniture");
+        if (furniture != null)
+        {
+            var seen = new Dictionary<string, int>();
+            foreach (Transform t in furniture)
+            {
+                string key = System.Text.RegularExpressions.Regex.Replace(t.name, @"\s*\(\d+\)$", "");
+                seen.TryGetValue(key, out int n);
+                seen[key] = n + 1;
+                var matches = Furniture.Where(f => f.name == key).ToList();
+                if (n >= matches.Count) continue;
+                Undo.RecordObject(t, "Compact Room");
+                t.localPosition = matches[n].pos;
+                t.localRotation = Quaternion.Euler(0f, matches[n].rotY, 0f);
+                moved++;
+            }
+        }
+
+        // 貓咪：依名字裡的編號（Cat_1_…）對應到藏身處
+        var cats = root.Find("Cats");
+        if (cats != null)
+        {
+            Vector3 eye = root.TransformPoint(SpawnPos + Vector3.up * 1.5f);
+            foreach (Transform cat in cats)
+            {
+                var parts = cat.name.Split('_');
+                if (parts.Length < 2 || !int.TryParse(parts[1], out int num)) continue;
+                if (num < 1 || num > CatSpots.Length) continue;
+                Undo.RecordObject(cat, "Compact Room");
+                cat.localPosition = CatSpots[num - 1].pos;
+
+                var pic = cat.Find("Picture");
+                if (pic != null)
+                {
+                    Undo.RecordObject(pic, "Compact Room");
+                    Vector3 dir = pic.position - eye;
+                    dir.y = 0f;
+                    if (dir.sqrMagnitude > 0.001f) pic.rotation = Quaternion.LookRotation(dir);
+                }
+            }
+        }
+
+        // 燈光
+        var lights = root.Find("Lights");
+        if (lights != null)
+        {
+            for (int i = 0; i < LightPos.Length; i++)
+            {
+                var t = lights.Find($"WarmLight_{i + 1}");
+                if (t == null) continue;
+                Undo.RecordObject(t, "Compact Room");
+                t.localPosition = LightPos[i];
+                var l = t.GetComponent<Light>();
+                if (l != null) { Undo.RecordObject(l, "Compact Room"); l.range = LightRange * scale; }
+            }
+            var glow = lights.Find("ScreenGlow");
+            if (glow != null) { Undo.RecordObject(glow, "Compact Room"); glow.localPosition = ScreenGlowPos; }
+        }
+
+        // 玩家出生點（只改 X、Z）
+        var vr = GameObject.Find("VRPlayer");
+        if (vr != null)
+        {
+            Undo.RecordObject(vr.transform, "Compact Room");
+            Vector3 sp = root.TransformPoint(SpawnPos);
+            vr.transform.position = new Vector3(sp.x, vr.transform.position.y, sp.z);
+            vr.transform.rotation = Quaternion.identity;
+        }
+
+        EditorSceneManager.MarkSceneDirty(room.scene);
+        Debug.Log($"[MemeCat] 已套用 12×12 小房間配置，移動了 {moved} 件家具。記得按 Ctrl+S 存檔。");
+    }
+
+    static (string name, Vector3 pos, Vector3 scale)[] StructureParts()
+    {
+        return new[]
+        {
+            ("Floor",      new Vector3(0f, 0.01f, 0f), new Vector3(RoomSize / 10f, 1f, RoomSize / 10f)),
+            ("Wall_North", new Vector3(0f, 2f, Half),  new Vector3(RoomSize, 4f, 0.5f)),
+            ("Wall_South", new Vector3(0f, 2f, -Half), new Vector3(RoomSize, 4f, 0.5f)),
+            ("Wall_East",  new Vector3(Half, 2f, 0f),  new Vector3(0.5f, 4f, RoomSize)),
+            ("Wall_West",  new Vector3(-Half, 2f, 0f), new Vector3(0.5f, 4f, RoomSize)),
+            ("Ceiling",    new Vector3(0f, 4.1f, 0f),  new Vector3(RoomSize, 0.2f, RoomSize)),
+        };
+    }
+
+    static void MakeRoomMats(string[] folders, string matFolder, out Material floor, out Material wall, out Material ceiling)
+    {
+        floor = MakeMat(folders, matFolder, "MC_Floor", "floor_checker", new Vector2(RoomSize / 2f, RoomSize / 2f));
+        wall = MakeMat(folders, matFolder, "MC_Wall", "wood_wall", new Vector2(RoomSize / 4f, 1f));
+        ceiling = MakeMat(folders, matFolder, "MC_Ceiling", "fabric_cream", new Vector2(RoomSize / 3f, RoomSize / 3f));
     }
 
     static Transform FindChildByPrefix(Transform root, string prefix)

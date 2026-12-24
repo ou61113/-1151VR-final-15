@@ -164,9 +164,11 @@ MonoBehaviour:
   hitSound: {fileID: 8300000, guid: 92c4fe83e5f6d44439b70c237b807d7c, type: 3}
   volume: 1
   spatialSound: 0
+  hitEffectPrefab: {fileID: 5193015621819892654, guid: cbc74134a96c2be45a4415229ff5d938, type: 3}
+  deathEffectPrefab: {fileID: 5193015621819892654, guid: 2f628116c53e39a4aaa3c01e69f8345b, type: 3}
   fragmentPrefab: {fileID: 8406242049803696517, guid: 83be98921dd77c64aab6a215dca3b43b, type: 3}
   healPrefab: {fileID: 6490679620759227128, guid: 323cf2b071f1c984988e9f68b4a0d59e, type: 3}
-  fragmentChance: 0.35
+  fragmentChance: 0.5
   healChance: 0.25
   alwaysDropFragment: 1
 --- !u!54 &5326899474118703378

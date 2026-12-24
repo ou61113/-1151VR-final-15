@@ -7,6 +7,7 @@ public class PlayerHealth : MonoBehaviour
     public Image[] hearts;
     public Sprite fullHeart, halfHeart, emptyHeart;
     public float invincibleTime = 1f; // 受傷後的無敵時間
+    public DeathScreen deathScreen;   // 死亡畫面（留空的話，死亡後會直接重新開始）
 
     int hp; // 以半顆心為單位，3 顆心 = 6
     float nextHurtTime;
@@ -26,7 +27,9 @@ public class PlayerHealth : MonoBehaviour
 
         if (hp == 0)
         {
-            if (GameFlowManager.Instance != null)
+            if (deathScreen != null)
+                deathScreen.Show(); // 先播放死亡畫面，時間到才重新開始
+            else if (GameFlowManager.Instance != null)
                 GameFlowManager.Instance.RestartLevel(); // 組員的共用流程：重新挑戰關卡
             else
                 Debug.LogWarning("找不到 GameFlowManager：請從主選單場景開始測試，或先把它放進場景");
@@ -36,7 +39,7 @@ public class PlayerHealth : MonoBehaviour
     // 給補血道具用；滿血時回傳 false
     public bool Heal()
     {
-        if (hp >= hearts.Length * 2) return false;
+        if (hp <= 0 || hp >= hearts.Length * 2) return false; // 已經死亡或滿血時不能補血
         hp = Mathf.Min(hp + 2, hearts.Length * 2); // 補一顆心
         UpdateHearts();
         return true;

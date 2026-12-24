@@ -8,6 +8,10 @@ public class CatHealth : MonoBehaviour
     [Range(0f, 1f)] public float volume = 1f;
     public bool spatialSound = false; // false = 2D 音效，不受距離影響
 
+    [Header("粒子效果（Prefab，可留空）")]
+    public GameObject hitEffectPrefab;     // 每次被打到時播放
+    public GameObject deathEffectPrefab;   // 被打死時播放（通常比較大）
+
     [Header("掉落物（Prefab）")]
     public GameObject fragmentPrefab;   // 碎片（迷因貓圖片）
     public GameObject healPrefab;       // 補血膠囊
@@ -27,15 +31,27 @@ public class CatHealth : MonoBehaviour
         hp -= damage;
 
         PlayHitSound();
+        SpawnEffect(hitEffectPrefab);
 
         var chase = GetComponent<CatChase>();
         if (chase != null) chase.Provoke();
 
         if (hp <= 0)
         {
+            SpawnEffect(deathEffectPrefab);
             Drop();
             Destroy(gameObject);
         }
+    }
+
+    // 在貓的身體中心生成粒子效果，幾秒後自動清除
+    void SpawnEffect(GameObject prefab)
+    {
+        if (prefab == null) return;
+        var col = GetComponentInChildren<Collider>();
+        Vector3 pos = col != null ? col.bounds.center : transform.position;
+        var fx = Instantiate(prefab, pos, Quaternion.identity);
+        Destroy(fx, 3f);
     }
 
     void Drop()
