@@ -3193,6 +3193,8 @@ MonoBehaviour:
   emptyHeart: {fileID: -511133062249068954, guid: a5dd95cfaa4bbbe4b9cfda0efcefcc92, type: 3}
   invincibleTime: 1
   deathScreen: {fileID: 1124167618}
+  hurtSound: {fileID: 8300000, guid: c0b7042f54858c8488ec73a7ce159b6a, type: 3}
+  hurtVolume: 1
 --- !u!114 &186232771
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7740,8 +7742,8 @@ MonoBehaviour:
   guideText: {fileID: 1591773043}
   showSeconds: 10
   fadeTime: 0.5
-  gamepadText: "\u653B\u64CA RT\n\u5207\u63DB\u6B66\u5668 LB / RB\n\u62FE\u53D6\u7269\u54C1 X"
-  keyboardText: "\u653B\u64CA \u7A7A\u767D\u9375 / \u6ED1\u9F20\u5DE6\u9375\n\u5207\u63DB\u6B66\u5668 R\n\u62FE\u53D6\u7269\u54C1 F"
+  gamepadText: "\u5DE6\u6416\u687F \u79FB\u52D5\n\u53F3\u6416\u687F \u8F49\u8996\u89D2\nRT \u653B\u64CA\nLB / RB \u5207\u63DB\u6B66\u5668\nX \u62FE\u53D6"
+  keyboardText: "W A S D \u79FB\u52D5\n\u6ED1\u9F20 \u8F49\u8996\u89D2\n\u7A7A\u767D\u9375 / \u5DE6\u9375 \u653B\u64CA\nQ / E  \u5207\u63DB\u6B66\u5668\nF \u62FE\u53D6"
   footerText: "[Select / H]  \u986F\u793A\u6216\u96B1\u85CF\u8AAA\u660E"
 --- !u!1 &595606202
 GameObject:
