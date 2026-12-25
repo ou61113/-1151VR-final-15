@@ -14,7 +14,17 @@ public class GameFlowManager : MonoBehaviour
     public string NextScene { get; private set; }
 
     public Color FadeColor { get; private set; } = Color.black;
+    // 從密室尋寶開始
+    public void StartTreasure()
+    {
+        LoadScene("Level1", 1);
+    }
 
+// 從森林打怪開始
+    public void StartForest()
+    {
+        LoadScene("Level2", 2);
+    }
     private const float holdTime = 0.3f;
 
     [RuntimeInitializeOnLoadMethod(
@@ -43,7 +53,7 @@ public class GameFlowManager : MonoBehaviour
     // 開始遊戲
     public void StartGame()
     {
-        LoadScene("Opening", 1);
+        LoadScene("Level3", 1);
     }
 
     // 完成關卡
@@ -56,11 +66,6 @@ public class GameFlowManager : MonoBehaviour
 
         switch (current)
         {
-            case "Opening":
-
-                // 被吸入手機世界
-                LoadScene("Level3", 1, true);
-                break;
 
             case "Level3":
 
