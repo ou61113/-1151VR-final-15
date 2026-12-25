@@ -799,6 +799,93 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 70fe4af6b35e7574b95114344737c477, type: 3}
   m_PrefabInstance: {fileID: 106824377}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &106996647
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 106996651}
+  - component: {fileID: 106996650}
+  - component: {fileID: 106996649}
+  - component: {fileID: 106996648}
+  m_Layer: 0
+  m_Name: doorthink
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &106996648
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 106996647}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 397c92982ba721743acece89f4219b36, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueTrigger
+  triggerMode: 1
+  playOnce: 1
+  disableMovement: 1
+  delay: 0
+  autoPlay: 1
+  autoDelay: 2
+  dialogueLines:
+  - speaker: "\u4E3B\u89D2"
+    content: "\u8D70\u51FA\u9019\u6247\u9580\u5C31\u80FD\u56DE\u5BB6\u4E86!"
+  onDialogueFinished:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!65 &106996649
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 106996647}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!33 &106996650
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 106996647}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &106996651
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 106996647}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.00841, y: 2.17709, z: 9.79}
+  m_LocalScale: {x: 2, y: 4, z: 4}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &166531995
 GameObject:
   m_ObjectHideFlags: 0
@@ -927,13 +1014,15 @@ MonoBehaviour:
   playOnce: 1
   disableMovement: 1
   delay: 0.5
+  autoPlay: 0
+  autoDelay: 2
   dialogueLines:
   - speaker: "\u4E3B\u89D2"
     content: "\u54C7 \u9019\u662F\u4EC0\u9EBC\u5730\u65B9\u554A!!"
   - speaker: "\u5D34\u5BF6"
-    content: "\u5225\u7DCA\u5F35\uFF0C\u8981\u5F9E\u9019\u88E1\u96E2\u958B\u7684\u8A71\n\u8981\u5C0B\u627E7\u96BB\u8B0E\u56E0\u8C93\u5594!"
+    content: "\u5225\u7DCA\u5F35\uFF0C\u60F3\u9003\u96E2\u9019\u88E1\u7684\u8A71\n\u8981\u5C0B\u627E\"7\u96BB\u8FF7\u56E0\u8C93\"\u5594!"
   - speaker: "\u4E3B\u89D2"
-    content: "\u4EC0\u9EBC\u5440! \u4F86\u5230\u9019\u88E1\u9084\u8981\u73A9\u904A\u6232\uFF0C\n\u597D\u5427\u597D\u5427\uFF0C\u90A3\u5C31\u5FEB\u9EDE\u958B\u59CB\u627E\u5427!"
+    content: "\u4EC0\u9EBC\u5440! \u8FF7\u5BAE\u904E\u5F8C\u662F\u5BC6\u5BA4\u55CE\n\u597D\u5427\u597D\u5427\uFF0C\u90A3\u5C31\u5FEB\u9EDE\u958B\u59CB\u627E\u5427!"
   onDialogueFinished:
     m_PersistentCalls:
       m_Calls: []
@@ -6914,3 +7003,4 @@ SceneRoots:
   - {fileID: 25030276}
   - {fileID: 579865737}
   - {fileID: 215767122}
+  - {fileID: 106996651}
