@@ -9,8 +9,20 @@ public class PlayerHealth : MonoBehaviour
     public float invincibleTime = 1f; // 受傷後的無敵時間
     public DeathScreen deathScreen;   // 死亡畫面（留空的話，死亡後會直接重新開始）
 
+    [Header("音效（可留空）")]
+    public AudioClip hurtSound;       // 被打到時播放
+    [Range(0f, 1f)] public float hurtVolume = 1f;
+
     int hp; // 以半顆心為單位，3 顆心 = 6
     float nextHurtTime;
+    AudioSource sfx;
+
+    void Awake()
+    {
+        sfx = gameObject.AddComponent<AudioSource>();
+        sfx.spatialBlend = 0f; // 2D 音效，不管貓在哪裡都聽得到
+        sfx.playOnAwake = false;
+    }
 
     void Start()
     {
@@ -24,6 +36,9 @@ public class PlayerHealth : MonoBehaviour
         nextHurtTime = Time.time + invincibleTime;
         hp--;
         UpdateHearts();
+
+        if (hurtSound != null)
+            sfx.PlayOneShot(hurtSound, hurtVolume);
 
         if (hp == 0)
         {

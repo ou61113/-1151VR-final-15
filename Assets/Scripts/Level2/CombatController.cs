@@ -50,7 +50,8 @@ public class CombatController : MonoBehaviour
         switchWeapon = new InputAction("Switch");
         switchWeapon.AddBinding("<Gamepad>/leftShoulder");
         switchWeapon.AddBinding("<Gamepad>/rightShoulder");
-        switchWeapon.AddBinding("<Keyboard>/r"); // Q/E 已被組員的轉向佔用
+        switchWeapon.AddBinding("<Keyboard>/q");
+        switchWeapon.AddBinding("<Keyboard>/e"); // R 被組員的重新開始佔用，改回 Q / E
 
         interact = new InputAction("Interact");
         interact.AddBinding("<Gamepad>/buttonWest");   // Xbox 的 X
