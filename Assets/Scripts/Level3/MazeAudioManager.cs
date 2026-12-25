@@ -112,4 +112,59 @@ public class MazeAudioManager : MonoBehaviour
 
         fadeCoroutine = null;
     }
+    // BGM 淡出
+public void FadeOutBGM(float duration = 6f)
+{
+    // 停止執行中的交叉淡入淡出
+    if (fadeCoroutine != null)
+    {
+        StopCoroutine(fadeCoroutine);
+        fadeCoroutine = null;
+    }
+
+    fadeCoroutine = StartCoroutine(
+        FadeOutRoutine(duration));
+}
+
+IEnumerator FadeOutRoutine(float duration)
+{
+    float startVolumeA = sourceA.volume;
+    float startVolumeB = sourceB.volume;
+
+    float timer = 0f;
+
+    while (timer < duration)
+    {
+        timer += Time.unscaledDeltaTime;
+
+        float t = Mathf.Clamp01(
+            timer / duration);
+
+        // 平滑降低音量
+        float smoothT =
+            Mathf.SmoothStep(0f, 1f, t);
+
+        sourceA.volume = Mathf.Lerp(
+            startVolumeA,
+            0f,
+            smoothT
+        );
+
+        sourceB.volume = Mathf.Lerp(
+            startVolumeB,
+            0f,
+            smoothT
+        );
+
+        yield return null;
+    }
+
+    sourceA.volume = 0f;
+    sourceB.volume = 0f;
+
+    sourceA.Stop();
+    sourceB.Stop();
+
+        fadeCoroutine = null;
+    }
 }

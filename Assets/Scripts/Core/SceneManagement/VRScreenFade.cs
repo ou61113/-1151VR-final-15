@@ -15,6 +15,19 @@ public class VRScreenFade : MonoBehaviour
     public float fadeInTime = 1f;
 
     public bool IsFading { get; private set; }
+    // 控制結局白光的透明度
+    public void SetEndingWhite(float alpha)
+    {
+        fadeImage.color = Color.white;
+
+        canvasGroup.alpha = Mathf.Clamp01(alpha);
+    }
+
+// 取得目前白光透明度
+    public float GetFadeAlpha()
+    {
+        return canvasGroup.alpha;
+    }
 
     void Awake()
     {

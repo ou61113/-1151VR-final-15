@@ -183,48 +183,45 @@ public class GameFlowManager : MonoBehaviour
 
     IEnumerator FinalEndingRoutine()
     {
-        VRScreenFade fade = VRScreenFade.Instance;
+    VRScreenFade fade = VRScreenFade.Instance;
 
-        if (fade != null)
-        {
-        // 結局白光使用較慢的淡出速度
-            float originalTime = fade.fadeOutTime;
-
-            fade.fadeOutTime = 4f;
-
-            yield return fade.FadeOut(Color.white);
-
-            fade.fadeOutTime = originalTime;
-        }
-
-    // 全白停留三秒
-        yield return new WaitForSecondsRealtime(3f);
-
-    // 重設遊戲進度
-        MazeStage = 1;
-
-        Time.timeScale = 1f;
-
-    // 直接載入主選單
-        AsyncOperation operation =
-            SceneManager.LoadSceneAsync("MainMenu");
-
-        yield return operation;
-
-        yield return null;
-
-    // 主選單從白光中淡入
-        fade = VRScreenFade.Instance;
-
-        if (fade != null)
-        {
-            yield return fade.FadeIn();
-        }
-
-        IsFinalEnding = false;
-        IsLoading = false;
+    // 確保目前畫面完全變白
+    if (fade != null)
+    {
+        fade.SetImmediate(1f, Color.white);
     }
 
+    // 重設遊戲進度
+    MazeStage = 1;
+
+    Time.timeScale = 1f;
+
+    // 直接載入主選單
+    AsyncOperation operation =
+        SceneManager.LoadSceneAsync("MainMenu");
+
+    yield return operation;
+
+    yield return null;
+
+    // 取得主選單的白幕
+    fade = VRScreenFade.Instance;
+
+    // 從白光逐漸顯示主選單
+    if (fade != null)
+    {
+        float originalTime = fade.fadeInTime;
+
+        fade.fadeInTime = 2f;
+
+        yield return fade.FadeIn();
+
+        fade.fadeInTime = originalTime;
+    }
+
+    IsFinalEnding = false;
+    IsLoading = false;
+    }
     IEnumerator LoadSceneRoutine(
         string sceneName,
         int mazeStage)

@@ -5646,7 +5646,7 @@ MonoBehaviour:
   spawn1: {fileID: 1047698631}
   spawn2: {fileID: 1032819261}
   spawn3: {fileID: 1885898620}
-  testStage: 3
+  testStage: 1
 --- !u!1001 &464543091
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9452,6 +9452,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 634771155}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!223 &643918818 stripped
+Canvas:
+  m_CorrespondingSourceObject: {fileID: 6522831693282942228, guid: 0b221166528619a4da9abaeee0238db5, type: 3}
+  m_PrefabInstance: {fileID: 7697627686517664657}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &645129729
 GameObject:
   m_ObjectHideFlags: 0
@@ -20673,17 +20678,24 @@ MonoBehaviour:
   - speaker: "\u4E3B\u89D2"
     content: "\u6642\u9593\u4E00\u4F46\u904E\u53BB\u5C31\u518D\u4E5F\u56DE\u4E0D\u4F86\u4E86\u554A ! ! !"
   - speaker: "\u5B5F\u5BF6"
-    content: "\u63B0\u63B0\u5566\uFF01\u56DE\u53BB\u5F8C\u8A18\u5F97\u73CD\u60DC\u4F60\u7684\u6642\u9593\uFF0C\u9084\u6709\u4F60\u8EAB\u908A\u7684\u4E00\u5207\u3002"
+    content: "\u63B0\u63B0\u5566\uFF01\u56DE\u53BB\u5F8C\u8A18\u5F97\u73CD\u60DC\u4F60\u7684\u6642\u9593\uFF0C\n\u9084\u6709\u4F60\u8EAB\u908A\u7684\u4E00\u5207\u3002"
   - speaker: "\u5D34\u5BF6"
     content: "\u5D34\u5B5F\u6703\u60F3\u4F60\u7684\n\u4F46\u53EF\u5225\u53C8\u9032\u4F86\u627E\u5D34\u5B5F\u554A\uFF01"
   - speaker: "\u4E3B\u89D2"
     content: "\u55EF ! \u8B1D\u8B1D\u4F60\u5011\u2026\u2026\n\u5E78\u798F\u5D34\u5B5F\uFF01"
-  farewellDialogue: []
   startDelay: 1
   dialogueDelay: 1.8
   breakDialogueDelay: 1.5
   attackDelay: 0.22
   pauseBetweenParts: 1
+  wallInterval: 0.3
+  dialogueCanvas: {fileID: 643918818}
+  whiteStartWall: 4
+  beforeLastWhiteAlpha: 0.55
+  finalWhiteDuration: 0.85
+  whiteHoldTime: 12
+  bgmFadeOutTime: 8
+  reticle: {fileID: 0}
 --- !u!1001 &1197731186
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -36657,6 +36669,26 @@ PrefabInstance:
     - target: {fileID: 8858231275495007818, guid: 0b221166528619a4da9abaeee0238db5, type: 3}
       propertyPath: m_SizeDelta.y
       value: 330
+      objectReference: {fileID: 0}
+    - target: {fileID: 8858231275495007818, guid: 0b221166528619a4da9abaeee0238db5, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 8858231275495007818, guid: 0b221166528619a4da9abaeee0238db5, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 8858231275495007818, guid: 0b221166528619a4da9abaeee0238db5, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 8858231275495007818, guid: 0b221166528619a4da9abaeee0238db5, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 80
+      objectReference: {fileID: 0}
+    - target: {fileID: 8858231275495007818, guid: 0b221166528619a4da9abaeee0238db5, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
