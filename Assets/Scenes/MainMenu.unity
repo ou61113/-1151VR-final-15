@@ -818,7 +818,7 @@ MonoBehaviour:
   - {fileID: 761345778}
   selectedColor: {r: 0.83625084, g: 0.67216086, b: 0.90188676, a: 1}
   normalColor: {r: 0.9058824, g: 0.7686275, b: 0.9607844, a: 0.8627451}
-  selectedTextColor: {r: 0.60948354, g: 0.38885722, b: 0.6226415, a: 1}
+  selectedTextColor: {r: 0.98955977, g: 0.84339625, b: 1, a: 1}
   normalTextColor: {r: 1, g: 1, b: 1, a: 1}
   selectedScale: 1.12
   animationSpeed: 12
@@ -827,6 +827,7 @@ MonoBehaviour:
   bgm1: {fileID: 8300000, guid: abc3b0c7f3f031e40a0ad8d1f6d0ad8b, type: 3}
   bgm2: {fileID: 8300000, guid: 8ab7dd9842334634c8e53ae9ed596dd8, type: 3}
   bgmVolume: 0.5
+  bgm2Volume: 0.15
   crossFadeTime: 0.6
   stickThreshold: 0.65
 --- !u!1 &654068818

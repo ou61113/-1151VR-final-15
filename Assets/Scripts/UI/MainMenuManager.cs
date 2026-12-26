@@ -38,6 +38,8 @@ public class MainMenuManager : MonoBehaviour
 
     [Range(0f, 1f)]
     public float bgmVolume = 0.5f;
+    [Range(0f, 1f)]
+    public float bgm2Volume = 0.2f;
 
     public float crossFadeTime = 0.6f;
 
@@ -426,7 +428,7 @@ public class MainMenuManager : MonoBehaviour
             playFirst ? bgmVolume : 0f;
 
         float targetB =
-            playFirst ? 0f : bgmVolume;
+            playFirst ? 0f : bgm2Volume;
 
         FadeMusic(targetA, targetB);
     }
