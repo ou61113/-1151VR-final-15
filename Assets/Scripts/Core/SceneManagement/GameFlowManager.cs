@@ -14,7 +14,17 @@ public class GameFlowManager : MonoBehaviour
     public string NextScene { get; private set; }
 
     public Color FadeColor { get; private set; } = Color.black;
+    // 從密室尋寶開始
+    public void StartTreasure()
+    {
+        LoadScene("Level1", 1);
+    }
 
+// 從森林打怪開始
+    public void StartForest()
+    {
+        LoadScene("Level2", 2);
+    }
     private const float holdTime = 0.3f;
 
     [RuntimeInitializeOnLoadMethod(
@@ -43,7 +53,7 @@ public class GameFlowManager : MonoBehaviour
     // 開始遊戲
     public void StartGame()
     {
-        LoadScene("Opening", 1);
+        LoadScene("Level3", 1);
     }
 
     // 完成關卡
@@ -56,11 +66,6 @@ public class GameFlowManager : MonoBehaviour
 
         switch (current)
         {
-            case "Opening":
-
-                // 被吸入手機世界
-                LoadScene("Level3", 1, true);
-                break;
 
             case "Level3":
 
@@ -183,48 +188,45 @@ public class GameFlowManager : MonoBehaviour
 
     IEnumerator FinalEndingRoutine()
     {
-        VRScreenFade fade = VRScreenFade.Instance;
+    VRScreenFade fade = VRScreenFade.Instance;
 
-        if (fade != null)
-        {
-        // 結局白光使用較慢的淡出速度
-            float originalTime = fade.fadeOutTime;
-
-            fade.fadeOutTime = 4f;
-
-            yield return fade.FadeOut(Color.white);
-
-            fade.fadeOutTime = originalTime;
-        }
-
-    // 全白停留三秒
-        yield return new WaitForSecondsRealtime(3f);
-
-    // 重設遊戲進度
-        MazeStage = 1;
-
-        Time.timeScale = 1f;
-
-    // 直接載入主選單
-        AsyncOperation operation =
-            SceneManager.LoadSceneAsync("MainMenu");
-
-        yield return operation;
-
-        yield return null;
-
-    // 主選單從白光中淡入
-        fade = VRScreenFade.Instance;
-
-        if (fade != null)
-        {
-            yield return fade.FadeIn();
-        }
-
-        IsFinalEnding = false;
-        IsLoading = false;
+    // 確保目前畫面完全變白
+    if (fade != null)
+    {
+        fade.SetImmediate(1f, Color.white);
     }
 
+    // 重設遊戲進度
+    MazeStage = 1;
+
+    Time.timeScale = 1f;
+
+    // 直接載入主選單
+    AsyncOperation operation =
+        SceneManager.LoadSceneAsync("MainMenu");
+
+    yield return operation;
+
+    yield return null;
+
+    // 取得主選單的白幕
+    fade = VRScreenFade.Instance;
+
+    // 從白光逐漸顯示主選單
+    if (fade != null)
+    {
+        float originalTime = fade.fadeInTime;
+
+        fade.fadeInTime = 2f;
+
+        yield return fade.FadeIn();
+
+        fade.fadeInTime = originalTime;
+    }
+
+    IsFinalEnding = false;
+    IsLoading = false;
+    }
     IEnumerator LoadSceneRoutine(
         string sceneName,
         int mazeStage)
