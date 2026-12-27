@@ -5513,7 +5513,7 @@ MonoBehaviour:
   spawn1: {fileID: 1047698631}
   spawn2: {fileID: 1032819261}
   spawn3: {fileID: 1885898620}
-  testStage: 1
+  testStage: 2
 --- !u!1001 &464543091
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -20522,7 +20522,7 @@ MonoBehaviour:
   whiteStartWall: 4
   beforeLastWhiteAlpha: 0.55
   finalWhiteDuration: 0.85
-  whiteHoldTime: 12
+  whiteHoldTime: 10
   bgmFadeOutTime: 8
   reticle: {fileID: 0}
 --- !u!1001 &1197731186
@@ -36672,6 +36672,10 @@ PrefabInstance:
     - target: {fileID: 8172033761373601421, guid: 0b221166528619a4da9abaeee0238db5, type: 3}
       propertyPath: moveSpeed
       value: 2.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8438085555145845783, guid: 0b221166528619a4da9abaeee0238db5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8496132079372216659, guid: 0b221166528619a4da9abaeee0238db5, type: 3}
       propertyPath: m_AnchoredPosition.x
